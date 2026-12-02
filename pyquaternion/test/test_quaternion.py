@@ -996,6 +996,22 @@ class TestQuaternionFeatures(unittest.TestCase):
         q._normalise()
         self.assertAlmostEqual(pi, Quaternion.sym_distance(q,p), places=8)
 
+        neg_one = Quaternion(scalar=-1, vector=[0, 0, 0])
+        pos_one = Quaternion(scalar=1, vector=[0, 0, 0])
+        rot = Quaternion(axis=[0, 0, 1], angle=pi / 2)
+        sqrt_neg_one = neg_one ** 0.5
+        self.assertEqual(sqrt_neg_one * sqrt_neg_one, neg_one)
+        self.assertAlmostEqual(
+            Quaternion.sym_distance(neg_one, rot),
+            Quaternion.sym_distance(rot, neg_one),
+            places=8,
+        )
+        self.assertAlmostEqual(
+            Quaternion.sym_distance(neg_one, pos_one),
+            Quaternion.sym_distance(pos_one, neg_one),
+            places=8,
+        )
+
     def test_slerp(self):
         q1 = Quaternion(axis=[1, 0, 0], angle=0.0)
         q2 = Quaternion(axis=[1, 0, 0], angle=pi/2)

@@ -441,6 +441,11 @@ class Quaternion:
                 n, theta = self.polar_decomposition
             except ZeroDivisionError:
                 # quaternion is a real number (no vector or imaginary part)
+                if self.scalar < 0.0:
+                    return ((-self.scalar) ** exponent) * Quaternion(
+                        scalar=cos(exponent * pi),
+                        vector=[sin(exponent * pi), 0.0, 0.0],
+                    )
                 return Quaternion(scalar=self.scalar ** exponent)
             return (self.norm ** exponent) * Quaternion(scalar=cos(exponent * theta), vector=(n * sin(exponent * theta)))
         return Quaternion(self)
@@ -766,7 +771,10 @@ class Quaternion:
             Information on the symmetrized formulations given in [Source](https://www.researchgate.net/publication/267191489_Riemannian_L_p_Averaging_on_Lie_Group_of_Nonzero_Quaternions).
         """
         inv_sqrt_q = (q ** (-0.5))
-        return Quaternion.log(inv_sqrt_q * p * inv_sqrt_q)
+        prod = inv_sqrt_q * p * inv_sqrt_q
+        if np.linalg.norm(prod.vector) < 1e-17 and prod.scalar < 0.0:
+            return Quaternion(scalar=log(prod.norm), vector=[pi, 0.0, 0.0])
+        return Quaternion.log(prod)
 
     @classmethod
     def absolute_distance(cls, q0, q1):
